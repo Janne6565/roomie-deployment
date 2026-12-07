@@ -1,7 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-# roomie-oauth-secret (Google + GitHub client ids and secrets) is added here once the OAuth
-# clients exist; the backend treats it as optional.
+# roomie-oauth-secret holds the Google (and later GitHub) client id + secret; a provider whose
+# keys are missing is simply not offered on the sign-in screen.
 resources:
   - roomie-db-secret.yaml
   - roomie-jwt-secret.yaml
+  - roomie-oauth-secret.yaml
