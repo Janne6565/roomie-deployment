@@ -15,4 +15,4 @@ images:
 - name: ghcr.io/janne6565/roomie-backend
   newTag: main-bc43ab1
 - name: ghcr.io/janne6565/roomie-frontend
-  newTag: main-cd73cc4
+  newTag: main-a8a6731
