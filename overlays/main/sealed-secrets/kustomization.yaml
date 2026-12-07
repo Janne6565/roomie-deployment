@@ -2,7 +2,9 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 # roomie-oauth-secret holds the Google and GitHub client ids + secrets; a provider whose
 # keys are missing is simply not offered on the sign-in screen.
+# roomie-polypizza-secret holds the Poly Pizza API key; without it that catalogue tab says it is off.
 resources:
   - roomie-db-secret.yaml
   - roomie-jwt-secret.yaml
   - roomie-oauth-secret.yaml
+  - roomie-polypizza-secret.yaml

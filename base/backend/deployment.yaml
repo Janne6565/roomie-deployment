@@ -38,6 +38,11 @@ spec:
             - secretRef:
                 name: roomie-oauth-secret
                 optional: true
+            # Poly Pizza API key (ROOMIE_POLY_PIZZA_API_KEY). Optional: without it the Poly Pizza
+            # catalogue answers 503 and the tab says it is not set up.
+            - secretRef:
+                name: roomie-polypizza-secret
+                optional: true
           env:
             - name: ROOMIE_DB_PASSWORD
               valueFrom:
