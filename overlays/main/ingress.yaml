@@ -1,0 +1,34 @@
+# One host, one origin: /api goes to the backend, everything else to the web app (Traefik
+# prefers the longer prefix). TLS is a dedicated per-host cert from cert-manager, not the
+# shared multi-domain cert.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: roomie-ingress
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: roomie-security-headers@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - roomie.jannekeipert.de
+      secretName: roomie-tls
+  rules:
+    - host: roomie.jannekeipert.de
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

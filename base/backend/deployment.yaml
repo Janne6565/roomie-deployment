@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  annotations:
+    # Roll the pod when the config map or a sealed secret changes.
+    reloader.stakater.com/auto: "true"
+spec:
+  replicas: 1
+  # One replica on purpose: the rate-limit buckets and the IKEA model cache live in memory.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: ghcr.io/janne6565/roomie-backend:placeholder
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: roomie-backend-config
+            # Google and GitHub client ids and secrets. Optional: a provider without its pair is
+            # simply not offered on the sign-in screen.
+            - secretRef:
+                name: roomie-oauth-secret
+                optional: true
+          env:
+            - name: ROOMIE_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: roomie-db-secret
+                  key: POSTGRES_PASSWORD
+            # No fallback anywhere: the app refuses to start without it.
+            - name: ROOMIE_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: roomie-jwt-secret
+                  key: ROOMIE_JWT_SECRET
+          startupProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            periodSeconds: 5
+            # Flyway and the tracing agent both run at startup.
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "320Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            # Writable /tmp on a read-only root FS (Tomcat work dir, java.io.tmpdir).
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

@@ -1,0 +1,26 @@
+# Non-secret backend config. Secrets come from the sealed secrets in the overlay.
+#
+# Metrics are pushed, not scraped: Micrometer's OTLP registry sends the app's meters, and the
+# OpenTelemetry agent in the image sends traces, both to the in-cluster Grafana Alloy receiver,
+# which forwards to Grafana Cloud. No cloud credential lives in this namespace.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: roomie-backend-config
+data:
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+  ROOMIE_DB_URL: jdbc:postgresql://postgres:5432/roomie
+  ROOMIE_DB_USER: roomie
+  ROOMIE_FRONTEND_URL: https://roomie.jannekeipert.de
+  ROOMIE_PUBLIC_API_URL: https://roomie.jannekeipert.de
+  ROOMIE_COOKIE_SECURE: "true"
+  ROOMIE_OTLP_METRICS_ENABLED: "true"
+  ROOMIE_OTLP_METRICS_URL: http://grafana-k8s-monitoring-alloy-receiver.observability.svc.cluster.local:4318/v1/metrics
+  OTEL_SERVICE_NAME: roomie-backend
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment=production,service.namespace=roomie
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://grafana-k8s-monitoring-alloy-receiver.observability.svc.cluster.local:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_LOGS_EXPORTER: none
+  # Health probes every few seconds would otherwise be most of the traces.
+  OTEL_TRACES_SAMPLER: parentbased_traceidratio
+  OTEL_TRACES_SAMPLER_ARG: "0.25"

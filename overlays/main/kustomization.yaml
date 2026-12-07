@@ -1,0 +1,18 @@
+# Roomie, one environment.
+#
+# CI in roomie-backend / roomie-frontend rewrites the image tags at the bottom with
+# `kustomize edit set image` on every push to main, and ArgoCD auto-syncs. The tags below
+# are only the bootstrap pins. Keep explanations up here: that rewrite hoists comments out
+# of lists.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: roomie
+resources:
+- ../../base
+- ingress.yaml
+- sealed-secrets
+images:
+- name: ghcr.io/janne6565/roomie-backend
+  newTag: main-601c0da
+- name: ghcr.io/janne6565/roomie-frontend
+  newTag: main-82a7ce6
