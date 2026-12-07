@@ -4,6 +4,8 @@
 #   script-src 'wasm-unsafe-eval'  the Draco decoder for IKEA models is WebAssembly.
 #   style-src 'unsafe-inline'      React and Radix write style attributes.
 #   img-src https://www.ikea.com   product photos in the IKEA catalogue tab.
+#   https://static.poly.pizza      Poly Pizza thumbnails (img-src) and GLB models (connect-src):
+#                                  the browser loads both straight from Poly Pizza's CDN.
 #   img-src blob:                  a floor plan image is shown from a local blob URL.
 #   worker-src blob:               three.js decodes Draco meshes in a worker built from a blob.
 apiVersion: traefik.io/v1alpha1
@@ -18,8 +20,8 @@ spec:
       script-src 'self' 'wasm-unsafe-eval';
       style-src 'self' 'unsafe-inline';
       font-src 'self';
-      img-src 'self' data: blob: https://www.ikea.com;
-      connect-src 'self' blob: data:;
+      img-src 'self' data: blob: https://www.ikea.com https://static.poly.pizza;
+      connect-src 'self' blob: data: https://static.poly.pizza;
       worker-src 'self' blob:;
       object-src 'none';
       base-uri 'self';
