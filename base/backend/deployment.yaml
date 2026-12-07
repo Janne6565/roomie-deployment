@@ -43,6 +43,11 @@ spec:
             - secretRef:
                 name: roomie-polypizza-secret
                 optional: true
+            # Token for the IKEA 3D model API in namespace ikea-3d (ROOMIE_IKEA_MODEL_API_TOKEN).
+            # Optional: without it IKEA products are placed as stand-in shapes.
+            - secretRef:
+                name: roomie-ikea-model-secret
+                optional: true
           env:
             - name: ROOMIE_DB_PASSWORD
               valueFrom:
