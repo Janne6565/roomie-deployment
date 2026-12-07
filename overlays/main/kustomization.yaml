@@ -13,6 +13,6 @@ resources:
 - sealed-secrets
 images:
 - name: ghcr.io/janne6565/roomie-backend
-  newTag: main-849694d
+  newTag: main-55020d9
 - name: ghcr.io/janne6565/roomie-frontend
   newTag: main-d685c60
